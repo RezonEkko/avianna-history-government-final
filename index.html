@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History + Government Final Study Quiz</title>
+<style>
+:root{--ink:#20243a;--muted:#68708a;--paper:#fff;--bg:#f1f3ff;--purple:#6c55d9;--pink:#f07cae;--green:#168b65;--red:#c34b61;--line:#e5e7f3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef0ff,#fff0f6);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh;padding:22px}
+.wrap{max-width:820px;margin:0 auto}.hero{text-align:center;padding:18px 10px 24px}.eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--purple);font-weight:800}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:8px 0}.sub{color:var(--muted);margin:0 auto;max-width:600px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 15px 45px #45416b12}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.stat{flex:1;min-width:105px;background:#f7f6ff;border-radius:14px;padding:10px 13px}.stat small{display:block;color:var(--muted);font-size:.75rem}.stat strong{font-size:1.15rem}
+.bar{height:9px;background:#ececf5;border-radius:99px;overflow:hidden;margin:12px 0 22px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}
+.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem}.tag{background:#f0edff;color:var(--purple);padding:5px 10px;border-radius:99px;font-weight:700;font-size:.78rem}
+h2{font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.4;margin:18px 0 22px}
+input[type=text]{width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;font-size:1.05rem;outline:none;transition:.2s}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 4px #6c55d91a}
+button{border:0;border-radius:13px;padding:12px 18px;font-weight:750;font-size:.95rem;cursor:pointer;transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:var(--purple);color:white}.secondary{background:#f0edff;color:var(--purple)}.quiet{background:#f4f5f9;color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.feedback{margin-top:16px;padding:14px;border-radius:14px;display:none;line-height:1.5}.good{display:block;background:#e9f8f1;color:#126849}.bad{display:block;background:#fff0f1;color:#9b3449}.note{display:block;background:#fff7e8;color:#815615}
+.hint{font-size:.86rem;color:var(--muted);margin-top:10px}.hidden{display:none!important}
+.start{text-align:center}.start p{color:var(--muted);line-height:1.6}.big{font-size:3rem;margin:8px}.result{text-align:center}.result h2{font-size:2rem}.score{font-size:3.3rem;font-weight:850;color:var(--purple)}
+.list{display:grid;gap:10px;margin-top:18px;text-align:left}.miss{padding:13px;border:1px solid var(--line);border-radius:13px}.miss strong{display:block;margin-bottom:5px}.miss span{color:var(--muted);font-size:.9rem}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px 5px}
+@media(max-width:520px){body{padding:12px}.actions button{flex:1}.panel{border-radius:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="eyebrow">Your finals practice zone</div>
+ <h1>History + Government Quiz</h1>
+ <p class="sub">99 questions • Type your answers • Random order • Instant feedback</p>
+</header>
+<section class="panel start" id="start">
+ <div class="big">📚✨</div>
+ <h2>Ready to study?</h2>
+ <p>This quiz uses the questions from your two Blooket sets. The sets overlap a lot, so repeated questions are combined into one 99-question practice round.</p>
+ <p><b>How it works:</b> type an answer, check it, and learn from anything you miss. You can retry missed questions at the end.</p>
+ <button class="primary" onclick="startQuiz(false)">Start randomized quiz</button>
+ <button class="secondary" onclick="startQuiz(true)" style="margin-left:6px">Study all in order</button>
+ <p class="hint">Works offline once this HTML file is saved on your computer.</p>
+</section>
+<section class="panel hidden" id="quiz">
+ <div class="stats">
+  <div class="stat"><small>Score</small><strong id="score">0 / 0</strong></div>
+  <div class="stat"><small>Progress</small><strong id="progressText">1 / 99</strong></div>
+  <div class="stat"><small>Accuracy</small><strong id="accuracy">—</strong></div>
+ </div>
+ <div class="bar"><div class="fill" id="progress"></div></div>
+ <div class="topline"><span id="qNumber">Question 1</span><span class="tag">TYPE YOUR ANSWER</span></div>
+ <h2 id="question"></h2>
+ <input id="answer" type="text" autocomplete="off" placeholder="Type your answer here..." onkeydown="if(event.key==='Enter') checkAnswer()">
+ <div class="actions">
+  <button class="primary" id="checkBtn" onclick="checkAnswer()">Check answer</button>
+  <button class="quiet" onclick="skipQuestion()">Skip for now</button>
+ </div>
+ <div id="feedback" class="feedback" aria-live="polite"></div>
+ <div class="actions hidden" id="nextActions">
+  <button class="primary" onclick="nextQuestion()">Next question →</button>
+ </div>
+ <p class="hint">Tip: spelling and capitalization do not matter. Some questions accept more than one correct answer.</p>
+</section>
+<section class="panel result hidden" id="result">
+ <div class="big">🏁</div><h2>Round complete!</h2>
+ <div class="score" id="finalScore">0%</div>
+ <p id="resultText"></p>
+ <div class="actions" style="justify-content:center">
+  <button class="primary" onclick="retryMissed()">Retry missed questions</button>
+  <button class="secondary" onclick="startQuiz(false)">Restart with all questions</button>
+ </div>
+ <div class="list" id="missedList"></div>
+</section>
+<footer>Made for your History Final + Government Final review.</footer>
+</div>
+<script>
+const allQuestions = [{"id": 1, "q": "What does the Constitution do?", "answers": ["sets up and defines the government and protects basic rights", "sets up the government and protects basic rights", "sets up and defines the government"], "manual": false}, {"id": 2, "q": "The idea of self-government is in the first three words of the Constitution. What are these words?", "answers": ["we the people"], "manual": false}, {"id": 3, "q": "What is an amendment?", "answers": ["a change or addition to the constitution", "change or addition"], "manual": false}, {"id": 4, "q": "What do we call the first ten amendments to the Constitution?", "answers": ["the bill of rights"], "manual": false}, {"id": 5, "q": "What is one right or freedom from the First Amendment?", "answers": ["freedom of speech", "freedom of religion", "freedom of press", "freedom of assembly", "right to petition"], "manual": false}, {"id": 6, "q": "How many amendments does the Constitution have?", "answers": ["27", "twenty seven"], "manual": false}, {"id": 7, "q": "What did the Declaration of Independence do?", "answers": ["announced independence from great britain", "declared independence from britain", "declared independence"], "manual": false}, {"id": 8, "q": "What are two rights in the Declaration of Independence?", "answers": ["life and pursuit of happiness", "life and liberty", "life, liberty, and the pursuit of happiness"], "manual": false}, {"id": 9, "q": "What is freedom of religion?", "answers": ["you can practice any religion or not practice a religion", "practice any religion or no religion", "people may practice religion freely", "freedom to practice any religion"], "manual": false}, {"id": 10, "q": "What is the economic system in the United States?", "answers": ["capitalism", "market economy"], "manual": false}, {"id": 11, "q": "What is the rule of law?", "answers": ["everyone must follow the law including leaders and government", "everyone must follow the law", "no one is above the law"], "manual": false}, {"id": 12, "q": "Name one branch or part of the government.", "answers": ["legislative branch", "executive branch", "judicial branch", "congress"], "manual": false}, {"id": 13, "q": "What stops one branch of government from becoming too powerful?", "answers": ["checks and balances", "separation of powers and checks and balances"], "manual": false}, {"id": 14, "q": "Who is in charge of the executive branch?", "answers": ["the president"], "manual": false}, {"id": 15, "q": "Who makes federal laws?", "answers": ["congress"], "manual": false}, {"id": 16, "q": "What are the two parts of the U.S. Congress?", "answers": ["the senate and house of representatives", "senate and house"], "manual": false}, {"id": 17, "q": "How many U.S. Senators are there?", "answers": ["100", "one hundred"], "manual": false}, {"id": 18, "q": "We elect a U.S. Senator for how many years?", "answers": ["6", "six years"], "manual": false}, {"id": 19, "q": "Who is one of your state's U.S. Senators now?", "answers": ["answers vary by state", "check your state's current u.s. senators"], "manual": true}, {"id": 20, "q": "The House of Representatives has how many voting members?", "answers": ["435", "four hundred thirty five"], "manual": false}, {"id": 21, "q": "We elect a U.S. Representative for how many years?", "answers": ["2", "two years"], "manual": false}, {"id": 22, "q": "Name your U.S. Representative.", "answers": ["answers vary by district", "check your current u.s. representative"], "manual": true}, {"id": 23, "q": "Who does a U.S. Senator represent?", "answers": ["they have more people", "larger population", "more people"], "manual": false}, {"id": 24, "q": "Why do some states have more Representatives than other states?", "answers": ["4", "four years"], "manual": false}, {"id": 25, "q": "We elect a President for how many years?", "answers": ["november"], "manual": false}, {"id": 26, "q": "In what month do we vote for President?", "answers": ["donald trump"], "manual": false}, {"id": 27, "q": "What is the name of the President of the United States now?", "answers": ["j d vance", "jd vance"], "manual": false}, {"id": 28, "q": "What is the name of the Vice President of the United States now?", "answers": ["the vice president"], "manual": false}, {"id": 29, "q": "If the President can no longer serve, who becomes President?", "answers": ["the speaker of the house", "speaker of the house of representatives"], "manual": false}, {"id": 30, "q": "If both the President and the Vice President can no longer serve, who becomes President?", "answers": ["the president"], "manual": false}, {"id": 31, "q": "Who is the Commander in Chief of the military?", "answers": ["the president"], "manual": false}, {"id": 32, "q": "Who signs bills to become laws?", "answers": ["the president"], "manual": false}, {"id": 33, "q": "Who vetoes bills?", "answers": ["advises the president"], "manual": false}, {"id": 34, "q": "What does the President's Cabinet do?", "answers": ["secretary of state and secretary of defense", "secretary of state and attorney general"], "manual": false}, {"id": 35, "q": "What are two Cabinet-level positions?", "answers": ["reviews laws explains laws and resolves disputes", "judges and interprets the laws", "interprets laws"], "manual": false}, {"id": 36, "q": "What does the judicial branch do?", "answers": ["the supreme court"], "manual": false}, {"id": 37, "q": "What is the highest court in the United States?", "answers": ["9", "nine"], "manual": false}, {"id": 38, "q": "How many justices are on the Supreme Court?", "answers": ["john roberts", "john g roberts"], "manual": false}, {"id": 39, "q": "Who is the Chief Justice of the United States now?", "answers": ["print money"], "manual": false}, {"id": 40, "q": "Under the Constitution, some powers belong to the federal government. What is one power of the federal government?", "answers": ["provide schooling and education", "oversee local education and local police", "education and local police"], "manual": false}, {"id": 41, "q": "Under the Constitution, some powers belong to the states. What is one power of the states?", "answers": ["answers vary by state", "austin", "austin texas"], "manual": false}, {"id": 42, "q": "Who is the Governor of your state now?", "answers": ["greg abbott", "check your state's current governor"], "manual": true}, {"id": 43, "q": "What is the capital of your state?", "answers": ["democratic and republican", "democratic and republican parties"], "manual": false}, {"id": 44, "q": "What are the two major political parties in the United States?", "answers": ["republican"], "manual": false}, {"id": 45, "q": "What is the political party of the President now?", "answers": ["mike johnson"], "manual": false}, {"id": 46, "q": "What is the name of the Speaker of the House of Representatives now?", "answers": ["mike johnson"], "manual": false}, {"id": 47, "q": "There are four amendments to the Constitution about who can vote. Describe one of them.", "answers": ["citizens 18 and older can vote", "women can vote", "18 year olds can vote", "women's right to vote"], "manual": false}, {"id": 48, "q": "What is one responsibility that is only for United States citizens?", "answers": ["serving on a jury", "voting in a federal election"], "manual": false}, {"id": 49, "q": "Name one right only for United States citizens.", "answers": ["right to vote in a federal election", "voting in a federal election"], "manual": false}, {"id": 50, "q": "What are two rights of everyone living in the United States?", "answers": ["freedom of expression and freedom of religion", "freedom of speech and freedom of religion"], "manual": false}, {"id": 51, "q": "What do we show loyalty to when we say the Pledge of Allegiance?", "answers": ["the united states and its flag", "our country and flag"], "manual": false}, {"id": 52, "q": "What is one promise you make when you become a United States citizen?", "answers": ["obey the laws of the united states", "fight and bear arms for our country if required by law"], "manual": false}, {"id": 53, "q": "How old do citizens have to be to vote for President?", "answers": ["18", "eighteen"], "manual": false}, {"id": 54, "q": "What are two ways that Americans can participate in their democracy?", "answers": ["vote and contact elected officials", "vote and campaign"], "manual": false}, {"id": 55, "q": "When is the last day you can send in federal income tax forms?", "answers": ["april 15", "april 15th"], "manual": false}, {"id": 56, "q": "When must all men register for the Selective Service?", "answers": ["at age 18", "when they are 18"], "manual": false}, {"id": 57, "q": "What is one reason colonists came to America?", "answers": ["to escape religious persecution", "religious persecution"], "manual": false}, {"id": 58, "q": "Who lived in America before the Europeans arrived?", "answers": ["native americans"], "manual": false}, {"id": 59, "q": "What group of people was taken to America and sold as slaves?", "answers": ["people from africa", "africans"], "manual": false}, {"id": 60, "q": "Why did the colonists fight the British?", "answers": ["because of high taxes without representation", "taxes without representation", "taxes lack of self-government and quartering"], "manual": false}, {"id": 61, "q": "Who wrote the Declaration of Independence?", "answers": ["thomas jefferson"], "manual": false}, {"id": 62, "q": "When was the Declaration of Independence adopted?", "answers": ["1776", "july 4 1776"], "manual": false}, {"id": 63, "q": "There were 13 original states. Name three.", "answers": ["virginia new york and georgia", "new york pennsylvania and delaware", "any three of the original 13 states"], "manual": false}, {"id": 64, "q": "What happened at the Constitutional Convention?", "answers": ["the constitution was written"], "manual": false}, {"id": 65, "q": "When was the Constitution written?", "answers": ["1787"], "manual": false}, {"id": 66, "q": "The Federalist Papers supported the passage of the U.S. Constitution. Name one of the writers.", "answers": ["alexander hamilton", "james madison", "john jay"], "manual": false}, {"id": 67, "q": "What is one thing Benjamin Franklin is famous for?", "answers": ["being a u.s. diplomat", "u.s. diplomat"], "manual": false}, {"id": 68, "q": "Who is the Father of Our Country?", "answers": ["george washington"], "manual": false}, {"id": 69, "q": "Who was the first President?", "answers": ["george washington"], "manual": false}, {"id": 70, "q": "What territory did the United States buy from France in 1803?", "answers": ["louisiana territory", "louisiana purchase"], "manual": false}, {"id": 71, "q": "Name one war fought by the United States in the 1800s.", "answers": ["civil war", "war of 1812", "mexican-american war"], "manual": false}, {"id": 72, "q": "Name the U.S. war between the North and the South.", "answers": ["civil war"], "manual": false}, {"id": 73, "q": "Name one problem that led to the Civil War.", "answers": ["slavery"], "manual": false}, {"id": 74, "q": "What was one important thing Abraham Lincoln did?", "answers": ["led the country during the civil war", "preserved the union", "led the country during civil war"], "manual": false}, {"id": 75, "q": "What did the Emancipation Proclamation do?", "answers": ["freed slaves in confederate states", "freed enslaved people in confederate states"], "manual": false}, {"id": 76, "q": "What did Susan B. Anthony do?", "answers": ["fought for women's rights", "fought for women's rights and civil rights"], "manual": false}, {"id": 77, "q": "Name one war fought by the United States in the 1900s.", "answers": ["world war ii", "world war 1", "world war i", "korean war", "vietnam war"], "manual": false}, {"id": 78, "q": "Who was President during World War I?", "answers": ["woodrow wilson"], "manual": false}, {"id": 79, "q": "Who was President during the Great Depression and World War II?", "answers": ["franklin d roosevelt", "franklin roosevelt", "fdr"], "manual": false}, {"id": 80, "q": "Who did the United States fight in World War II?", "answers": ["germany japan and italy", "germany italy and japan"], "manual": false}, {"id": 81, "q": "Before he was President, Eisenhower was a general. What war was he in?", "answers": ["world war ii"], "manual": false}, {"id": 82, "q": "During the Cold War, what was the main concern of the United States?", "answers": ["communism"], "manual": false}, {"id": 83, "q": "What movement tried to end racial discrimination?", "answers": ["civil rights movement"], "manual": false}, {"id": 84, "q": "What did Martin Luther King, Jr. do?", "answers": ["fought for civil rights", "fought for civil rights and racial equality"], "manual": false}, {"id": 85, "q": "What major event happened on September 11, 2001, in the United States?", "answers": ["terrorists attacked the united states", "a terrorist attack", "terrorist attacks"], "manual": false}, {"id": 86, "q": "Name one American Indian tribe in the United States.", "answers": ["navajo", "cherokee", "any federally recognized american indian tribe"], "manual": false}, {"id": 87, "q": "Name one of the two longest rivers in the United States.", "answers": ["mississippi river"], "manual": false}, {"id": 88, "q": "What ocean is on the West Coast of the United States?", "answers": ["pacific ocean"], "manual": false}, {"id": 89, "q": "What ocean is on the East Coast of the United States?", "answers": ["atlantic ocean"], "manual": false}, {"id": 90, "q": "Name one U.S. territory.", "answers": ["puerto rico", "guam", "u.s. virgin islands", "american samoa", "northern mariana islands"], "manual": false}, {"id": 91, "q": "Name one state that borders Canada.", "answers": ["montana", "alaska", "washington", "idaho", "north dakota", "minnesota", "new york", "maine", "vermont", "new hampshire", "michigan", "ohio", "pennsylvania"], "manual": false}, {"id": 92, "q": "Name one state that borders Mexico.", "answers": ["california", "arizona", "new mexico", "texas"], "manual": false}, {"id": 93, "q": "What is the capital of the United States?", "answers": ["washington dc", "washington d.c.", "washington"], "manual": false}, {"id": 94, "q": "Where is the Statue of Liberty?", "answers": ["new york harbor", "liberty island new york", "liberty island"], "manual": false}, {"id": 95, "q": "Why does the flag have 13 stripes?", "answers": ["they represent the 13 original colonies", "13 original colonies"], "manual": false}, {"id": 96, "q": "Why does the flag have 50 stars?", "answers": ["one for each state", "one star for each state"], "manual": false}, {"id": 97, "q": "What is the name of the national anthem?", "answers": ["the star-spangled banner", "star spangled banner"], "manual": false}, {"id": 98, "q": "When do we celebrate Independence Day?", "answers": ["july 4", "july 4th"], "manual": false}, {"id": 99, "q": "Name two national U.S. holidays.", "answers": ["thanksgiving and independence day", "independence day and veterans day", "any two national u.s. holidays"], "manual": false}];
+let deck=[], index=0, score=0, answered=0, missed=[], current=null, locked=false;
+const $ = id => document.getElementById(id);
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function startQuiz(inOrder){
+ deck=inOrder?[...allQuestions]:shuffle(allQuestions);index=0;score=0;answered=0;missed=[];locked=false;
+ $('start').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');showQuestion();
+}
+function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
+function showQuestion(){
+ current=deck[index];locked=false;
+ $('qNumber').textContent='Question '+(index+1);
+ $('progressText').textContent=(index+1)+' / '+deck.length;
+ $('progress').style.width=(index/deck.length*100)+'%';
+ $('score').textContent=score+' / '+answered;
+ $('accuracy').textContent=answered?Math.round(score/answered*100)+'%':'—';
+ $('question').textContent=current.q;
+ $('answer').value='';$('answer').disabled=false;$('checkBtn').disabled=false;
+ $('feedback').className='feedback';$('feedback').textContent='';
+ $('nextActions').classList.add('hidden');$('answer').focus();
+}
+function checkAnswer(){
+ if(locked)return;
+ const typed=normalize($('answer').value);
+ if(!typed){$('feedback').className='feedback note';$('feedback').textContent='Type an answer first, or skip this one.';return}
+ if(current.manual){
+  locked=true;answered++;
+  missed.push({...current,userAnswer:$('answer').value,manual:true});
+  $('feedback').className='feedback note';
+  $('feedback').innerHTML='This one depends on your location or current local officials, so it needs a manual check. Compare your answer with your class/Blooket materials.';
+  finishQuestion();return;
+ }
+ const accepted=current.answers.map(normalize);
+ const correct=accepted.some(a=>typed===a || (a.length>5 && typed.includes(a)) || (typed.length>5 && a.includes(typed)));
+ locked=true;answered++;
+ if(correct){score++;$('feedback').className='feedback good';$('feedback').textContent='Correct! Nice work. 🎉'}
+ else{
+  missed.push({...current,userAnswer:$('answer').value});
+  $('feedback').className='feedback bad';
+  $('feedback').textContent='Not quite. Correct answer: '+(current.answers[0]||'Check your notes')+'.';
+ }
+ finishQuestion();
+}
+function finishQuestion(){$('answer').disabled=true;$('checkBtn').disabled=true;$('nextActions').classList.remove('hidden');$('score').textContent=score+' / '+answered;$('accuracy').textContent=Math.round(score/answered*100)+'%';}
+function skipQuestion(){if(locked)return;missed.push({...current,userAnswer:'Skipped'});nextQuestion()}
+function nextQuestion(){index++;if(index>=deck.length){showResults();return}showQuestion()}
+function showResults(){
+ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');
+ $('progress').style.width='100%';
+ const pct=answered?Math.round(score/answered*100):0;
+ $('finalScore').textContent=pct+'%';
+ $('resultText').textContent=score+' correct out of '+answered+' checked. '+(missed.length?missed.length+' question(s) to review.':'Perfect round — great job!');
+ $('missedList').innerHTML='';
+ missed.forEach(m=>{
+  const d=document.createElement('div');d.className='miss';
+  const a=m.manual?'Manual check needed — depends on your state/district/current official.':(m.answers[0]||'Review your notes');
+  d.innerHTML='<strong>'+escapeHtml(m.q)+'</strong><span>Your answer: '+escapeHtml(m.userAnswer)+'<br>Review: '+escapeHtml(a)+'</span>';
+  $('missedList').appendChild(d);
+ });
+ if(!missed.length)$('missedList').innerHTML='<p>You did not miss any questions in this round. 🎉</p>';
+}
+function retryMissed(){if(!missed.length)return;deck=shuffle(missed.map(m=>allQuestions.find(q=>q.id===m.id)));index=0;score=0;answered=0;missed=[];$('result').classList.add('hidden');$('quiz').classList.remove('hidden');showQuestion()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script>
+</body>
+</html>
